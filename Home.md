@@ -1,19 +1,41 @@
-# Host Setup #
+# Yocto Toolchain Installation For Out Of Yocto Builds #
 ## 1. Prerequisites ##
 The generation of the toolchain necessitates a complete Yocto build environment.
 
 ## 2. Building a toolchain ##
-The generation of the toolchain necessitates a complete Yocto build environment. 
-    
-    $ sudo apt-get update
-    
-Then, install the following packages: 
+Setting up the environment:
 
-    $ sudo apt-get install gawk wget git diffstat unzip texinfo gcc-multilib \
-    build-essential chrpath socat cpio python3 python3-pip python3-pexpect \
-    xz-utils debianutils iputils-ping libsdl1.2-dev xterm libyaml-dev libssl-dev \
-    autoconf libtool libglib2.0-dev libarchive-dev sed cvs subversion coreutils \
-    texi2html docbook-utils help2man make gcc g++ desktop-file-utils libgl1-mesa-dev \
-    libglu1-mesa-dev mercurial automake groff curl lzop asciidoc u-boot-tools dos2unix \
-    mtd-utils pv libncurses5 libncurses5-dev libncursesw5-dev libelf-dev zlib1g-dev bc \
-    rename zstd libgnutls28-dev python3-git python python-pysqlite2 zstd liblz4-tool
+    $ cd ~/var-fsl-yocto
+    $ MACHINE=imx8mp-var-dart DISTRO=fslc-xwayland . var-setup-release.sh build_xwayland
+    
+Building the toolchain: 
+
+    $  bitbake meta-toolchain
+
+## 3. Building a complete SDK ##
+In order to compile applications that necessitate libraries besides glibc, it is essential to build an SDK that encompasses developmental editions of all the libraries within the rootfs image, rather than solely the fundamental toolchain.
+
+    $ cd ~/var-fsl-yocto
+    $ MACHINE=imx8mp-var-dart DISTRO=fslc-xwayland . var-setup-release.sh build_xwayland
+
+For instance, when using the fsl-image-gui image:
+
+    $  bitbake -c populate_sdk fsl-image-gui
+
+## 4. Install the toolchain/SDK ##
+Execute the generated script located in tmp/deploy/sdk/ to install the tools.
+For instance:
+
+    $ tmp/deploy/sdk/fslc-xwayland-glibc-x86_64-fsl-image-gui-armv8a-imx8mp-var-dart-toolchain-4.0.sh
+
+Please be aware that the toolchain/script name is subject to variation based on your build machine and the bitbaked image/recipe. Therefore, it might undergo alterations.
+
+Please proceed by accepting all the default options, and upon completing the installation, you should observe the following outcome:
+
+    SDK has been successfully set up and is ready to be used.
+
+## 5 Use the toolchain/SDK ##
+Whenever you intend to use the toolchain in a new shell session, it is necessary to source the environment setup script:
+
+    $ source /opt/fslc-xwayland/4.0/environment-setup-armv8a-fslc-linux
+    $ export LDFLAGS=
